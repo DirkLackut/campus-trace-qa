@@ -1,0 +1,11 @@
+const test=require("node:test"),assert=require("node:assert/strict");
+const {verificar}=require("../contrato.cjs");
+const base=require("../referencia.json");
+const entrada=base.map(({id})=>({id,resumen:"Preparé consultas SQL."}));
+const salida=base.map(r=>({...r,evidencia:r.estado==="preseleccion"?"consultas SQL":null}));
+test("RF-06 · mismos IDs y un resultado por candidato, con citas de origen",()=>assert.deepEqual(verificar(entrada,salida),[]));
+test("RF-06 · igual total con uno repetido y otro ausente",()=>{const copia=salida.slice();copia[6]=copia[3];assert.deepEqual(verificar(entrada,copia),["Duplicado TC-004","Falta TC-007"]);});
+test("RF-06 · ID nuevo aunque la longitud coincida",()=>{const copia=salida.slice();copia[6]={...copia[6],id:"OTRO"};assert.deepEqual(verificar(entrada,copia),["Inesperado OTRO","Falta TC-007"]);});
+test("RF-01 · duplicado de entrada bloqueado",()=>assert.throws(()=>verificar([...entrada,entrada[0]],salida)));
+test("RF-03 · cita inventada bloqueada",()=>{const copia=salida.slice();copia[0]={...copia[0],evidencia:"Python"};assert.match(verificar(entrada,copia).join(),/Evidencia/);});
+test("RF-07 · estado técnico no puede cerrar como resultado",()=>{const copia=salida.slice();copia[6]={...copia[6],estado:"error"};assert.match(verificar(entrada,copia).join(),/Sin resultado/);});

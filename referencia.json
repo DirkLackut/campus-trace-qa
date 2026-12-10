@@ -1,0 +1,42 @@
+[
+  {
+    "id": "TC-001",
+    "estado": "preseleccion"
+  },
+  {
+    "id": "TC-002",
+    "estado": "preseleccion"
+  },
+  {
+    "id": "TC-003",
+    "estado": "preseleccion"
+  },
+  {
+    "id": "TC-004",
+    "estado": "revision"
+  },
+  {
+    "id": "TC-005",
+    "estado": "fuera"
+  },
+  {
+    "id": "TC-006",
+    "estado": "preseleccion"
+  },
+  {
+    "id": "TC-007",
+    "estado": "preseleccion"
+  },
+  {
+    "id": "TC-008",
+    "estado": "revision"
+  },
+  {
+    "id": "TC-009",
+    "estado": "preseleccion"
+  },
+  {
+    "id": "TC-010",
+    "estado": "fuera"
+  }
+]
