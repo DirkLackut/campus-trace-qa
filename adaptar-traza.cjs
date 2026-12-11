@@ -13,7 +13,7 @@ function scriptNode(flow, id, vars = {}) {
 }
 
 function adaptar(trace, flow) {
-  // Reconstrucción desde lecturas reales del Loop secuencial de esta muestra.
+  // Reconstrucción desde lecturas reales, asociadas por el ID del input del AgentRun.
   // Los spans no exportan los valores de salida de ScriptTask.
   if (!Array.isArray(trace)) throw Error('Traza inválida');
   const spans = trace.map(span => ({ ...span, attrs: JSON.parse(span.Attributes || '{}') }));
@@ -22,13 +22,23 @@ function adaptar(trace, flow) {
   const entrada = scriptNode(flow, 'entrada');
   const salidas = spans.filter(span => span.Name === 'Agent output')
     .sort((a, b) => a.StartTime.localeCompare(b.StartTime));
-  const counts = ['lectura', 'evaluar'].map(name => spans.filter(span => span.Name === name && span.attrs.status === 'Completed').length);
+  const counts = [['lectura','lecturaReintento'], ['evaluar','evaluarReintento']].map(names => spans.filter(span => names.includes(span.Name) && span.attrs.status === 'Completed').length);
   if (salidas.length !== entrada.length || counts.some(n => n !== entrada.length) ||
       !spans.some(span => span.Name === 'conciliar' && span.attrs.status === 'Completed')) {
     throw Error('La traza no acredita un resultado por expediente y conciliación');
   }
-  const salida = entrada.map((candidate, i) => scriptNode(flow, 'evaluar', {
-    expediente: { currentItem: candidate }, lectura: { output: salidas[i].attrs.output }
+  const lecturas = new Map();
+  for (const span of salidas) {
+    const parent = spans.find(p => p.Id === span.ParentId && p.attrs.spanType === 'AgentRun');
+    const candidate = Object.entries(parent?.attrs.input || {}).find(([k]) => /^iterator\[\d+\]$/.test(k))?.[1]?.item;
+    const original = entrada.find(c => c.id === candidate?.id);
+    if (!original || lecturas.has(candidate.id) || ['resumen','promedio','egreso'].some(k => candidate[k] !== original[k])) {
+      throw Error('Input del agente ausente, repetido o distinto del expediente original');
+    }
+    lecturas.set(candidate.id, span.attrs.output);
+  }
+  const salida = entrada.map(candidate => scriptNode(flow, 'evaluar', {
+    expediente: { currentItem: candidate }, lectura: { output: lecturas.get(candidate.id) }
   }));
   return { entrada, salida };
 }
