@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node --test",
     "vigilar": "node --watch --watch-path=../diseno --watch-path=test --watch-path=contrato.cjs --watch-path=referencia.json vigilar.cjs",
-    "verificar": "node verificar.cjs"
+    "verificar": "node verificar.cjs",
+    "verificar:traza": "node adaptar-traza.cjs"
   },
   "engines": {
     "node": ">=22"
