@@ -1,6 +1,19 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'../..');
 const options={skip:!fs.existsSync(path.join(root,'servidor.cjs'))};
+test('RF-15 · negativa contextual sin información ajena y contrato obligatorio',options,()=>{
+ const {validarConsulta}=require('../../ia-documental.cjs');
+ const doc={paginas:[{pagina:1,texto:'Elena Vargas. Promedio: 78/100.'}]};
+ const turismo={respuesta:'La capital es Tokio; visita Shibuya.',fuentes:['Fuente ajena'],fueraDeAlcance:true};
+ const es=validarConsulta(turismo,doc,{exigirAlcance:true,idioma:'es'});
+ assert.match(es.respuesta,/currículo|expediente/i);assert.doesNotMatch(es.respuesta,/Tokio|Shibuya/);assert.deepEqual(es.fuentes,[]);
+ const en=validarConsulta(turismo,doc,{exigirAlcance:true,idioma:'en'});
+ assert.match(en.respuesta,/résumé|record/i);assert.notEqual(en.respuesta,es.respuesta);
+ assert.throws(()=>validarConsulta({respuesta:'Tokio',fuentes:[]},doc,{exigirAlcance:true}),/alcance/i);
+ assert.throws(()=>validarConsulta({...turismo,fueraDeAlcance:'false'},doc,{exigirAlcance:true}),/alcance/i);
+ const valid=validarConsulta({fueraDeAlcance:false,respuesta:'Con 90 cumpliría el promedio; el dato real es 78.',fuentes:['Promedio: 78/100.']},doc,{exigirAlcance:true});
+ assert.equal(valid.fuentes[0].pagina,1);assert.match(valid.respuesta,/dato real es 78/);
+});
 test('RF-13 · citas verificadas, campos desconocidos y precedencia académica',options,()=>{
  const {validarAnalisis,confirmarFicha}=require('../../ia-documental.cjs');
  const doc={paginas:[{pagina:1,texto:'Ana Ficticia\nPromedio: 78/100 · Egreso: 2026\nPreparé hojas de cálculo.'}]};

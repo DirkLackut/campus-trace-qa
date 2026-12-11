@@ -95,7 +95,7 @@ async function checkDocuments(){
  const {createServer}=require("../servidor.cjs");
  // Transporte controlado para probar UI; las pruebas reales de Cloud se registran aparte.
  const c=require('../candidatos.cjs')[9];
- const server=createServer({iaRunner:async q=>({esCV:true,nombre:c.nombre,promedio:'78',egreso:'2026',fuenteNombre:c.nombre,fuentePromedio:'Promedio: 78/100',fuenteEgreso:'Egreso: 2026',nivel:'ausente',cita:'',respuesta:q.idioma==='en'?'Review the average: 78/100. No SQL evidence.':'Revisa el promedio: 78/100. Falta evidencia de SQL.',fuentes:['Promedio: 78/100']})});
+ const server=createServer({iaRunner:async q=>({fueraDeAlcance:false,esCV:true,nombre:c.nombre,promedio:'78',egreso:'2026',fuenteNombre:c.nombre,fuentePromedio:'Promedio: 78/100',fuenteEgreso:'Egreso: 2026',nivel:'ausente',cita:'',respuesta:q.idioma==='en'?'Review the average: 78/100. No SQL evidence.':'Revisa el promedio: 78/100. Falta evidencia de SQL.',fuentes:['Promedio: 78/100']})});
  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
  const url="http://127.0.0.1:"+server.address().port+"/documentos.html?id=TC-010";
  try{
