@@ -20,4 +20,6 @@ Se cubre guardado idempotente, conservación de nueve resultados, selección del
 
 ## Integración documental y asistente
 
+Actualización de cierre del 11 de diciembre: npm test con producto presente, **23 aprobadas, cero fallidas y cero omitidas**, incluyendo negativa contextual e historial. Producto y QA integrados en main por solicitud de Dirk; QA PR #3, #2 y #1 fusionados, integración funcional d96b14517dafb13700be8241990b552bf91b80ae. El árbol integrado coincide con 7541d38, sin cambios funcionales durante el merge. La evidencia Cloud y la entrega del formulario se conservan en producto. Los recuentos anteriores de este documento son históricos.
+
 22 aprobadas, cero fallidas u omitidas. Nuevas pruebas de citas, datos desconocidos, confirmación, revisión obsoleta, exportación de ficha y aislamiento del historial. Chrome verificó revisión PDF, confirmación, Excel y chat a 390/1280 px en ES/EN y con teclado, usando proveedor controlado. El producto ejecutó por separado los diez PDF completos con UiPath real, dos consultas HTTP con historial y un documento ajeno adversario. La normalización cerrada de claves ES/EN se comprobó contra la última respuesta real inglesa guardada. Ver producto docs/pdf-asistente.md y docs/evidencia.
