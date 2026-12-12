@@ -93,7 +93,9 @@ async function printCVs(){
 }
 async function checkDocuments(){
  const {createServer}=require("../servidor.cjs");
- const server=createServer();
+ // Transporte controlado para probar UI; las pruebas reales de Cloud se registran aparte.
+ const c=require('../candidatos.cjs')[9];
+ const server=createServer({iaRunner:async q=>({fueraDeAlcance:false,esCV:true,nombre:c.nombre,promedio:'78',egreso:'2026',fuenteNombre:c.nombre,fuentePromedio:'Promedio: 78/100',fuenteEgreso:'Egreso: 2026',nivel:'ausente',cita:'',respuesta:q.idioma==='en'?'Review the average: 78/100. No SQL evidence.':'Revisa el promedio: 78/100. Falta evidencia de SQL.',fuentes:['Promedio: 78/100']})});
  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
  const url="http://127.0.0.1:"+server.address().port+"/documentos.html?id=TC-010";
  try{
@@ -107,13 +109,32 @@ async function checkDocuments(){
    await call("DOM.setFileInputFiles",{nodeId,files:[path.join(__dirname,"../diseno/cv/TC-010.pdf")]});
    await until("document.querySelector('#uploadStatus').textContent.includes('Texto extraído')");
    assert.ok(await evaluate("document.querySelector('#campos').textContent.includes('78')"));
+   await evaluate("document.querySelector('#pdfFicticio').checked=true;document.querySelector('#analizarPDF').click()");
+   await until("!document.querySelector('#revisionForm').hidden");
+   assert.equal(await evaluate("document.querySelector('#revPromedio').value"),'78');
+   await evaluate("document.querySelector('#revNombre').focus()");
+   await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
+   await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
+   assert.equal(await evaluate('document.activeElement.id'),'srcNombre');
+   await evaluate("document.querySelector('#confirmacion').checked=true;document.querySelector('#revisionForm').requestSubmit()");
+   await until("!document.querySelector('#fichaPDF').hidden");
+   assert.ok(await evaluate("document.querySelector('#fichaPDF').textContent.includes('Fuera de criterio')"));
+   assert.ok(await evaluate("document.querySelector('#excelPDF').href.includes('documento=')"));
+   assert.ok(await evaluate("!document.querySelector('#chatExcel').hidden && document.querySelector('#chatExcel').href.includes('documento=')"));
+   assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth"),'Revisión móvil sin desbordamiento');
    await evaluate("document.querySelector('#idioma').click();document.querySelector('#explicar').click()");
    assert.ok(await evaluate("document.querySelector('#curriculo').textContent.includes('Professional profile') && document.querySelector('#curriculo').textContent.includes('I prepared spreadsheets for quality control.')"));
    assert.ok(await evaluate("document.querySelector('#excel').href.endsWith('lang=en')"));
    assert.ok(await evaluate("document.querySelector('#respuesta').textContent.includes('Outside criteria')"));
    await evaluate("document.querySelector('#ayuda').click()");
    assert.ok(await evaluate("document.querySelector('#respuesta').textContent.includes('OCR')"));
-   console.log(width+"px · CV, carga PDF, extracción, idioma y ayuda OK");
+   await evaluate("document.querySelector('#datosFicticios').checked=true;document.querySelector('#consulta').value='What should I review?';document.querySelector('#chatForm').requestSubmit()");
+   await until("document.querySelectorAll('#chatHistory .chat-message').length===2");
+   assert.ok(await evaluate("document.querySelector('#chatHistory').textContent.includes('Review the average')"));
+   assert.ok(await evaluate("document.querySelector('#fichaPDF').textContent.includes('Outside criteria')"));
+   assert.ok(await evaluate("document.documentElement.scrollWidth<=innerWidth"),'Chat móvil sin desbordamiento');
+   if(width===1280){const shot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:true});fs.writeFileSync(path.join(__dirname,'../tmp/documentos-integrados.png'),Buffer.from(shot.data,'base64'));}
+   console.log(width+"px · revisión PDF, confirmación, Excel, chat, fuentes, teclado y ES/EN OK (proveedor controlado)");
   }
  }finally{await new Promise(resolve=>server.close(resolve));}
 }
