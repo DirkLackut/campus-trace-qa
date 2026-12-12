@@ -8,3 +8,5 @@ Repositorio Git local para las pruebas de Traza Campus. Node.js 22 o posterior. 
 - El archivo de GitHub Actions ejecutará el contrato al publicar este repo y recibir un push o PR. La regla local de cierre también ejecuta las pruebas integradas del mockup. Una futura CI conjunta deberá disponer de ambas carpetas y fijar las revisiones que compara.
 
 Los casos del navegador simulado ejercitan las transiciones y el contenido del mockup. El renderizado real, la calidad semántica de las citas y la ejecución de un agente de UiPath requieren evidencia adicional. La muestra de diez filas y su oráculo se mantienen por separado para detectar divergencias.
+
+RF-15 comprueba que las consultas exigen una clasificación de alcance booleana. Una negativa devuelve el mensaje fijo del idioma activo, sin contenido ni citas ajenas, y no se guarda como contexto para futuras preguntas. Las respuestas permitidas siguen validando las fuentes. El proveedor controlado de estas pruebas verifica el contrato y la integración HTTP; la clasificación semántica real se registra por separado en el producto, docs/evidencia/alcance-asistente.json.
