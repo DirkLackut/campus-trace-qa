@@ -17,3 +17,7 @@ La ejecución #4 en Maestro Automate terminó con diez lecturas y diez evaluacio
 ## Bloque RF-07
 
 Se cubre guardado idempotente, conservación de nueve resultados, selección del ID perdido, bloqueo de cierre incompleto y asociación de una lectura reintentada al final por su ID. Suite: 19 aprobadas, cero fallidas u omitidas. Cloud #5 con fallo sintético antes del agente recuperó TC-007 al final, conservó diez resultados únicos y dio balance adaptado 6/2/2 sin diferencias. La recuperación no equivale a persistencia entre instancias. El nuevo adaptador usa el input del AgentRun en lugar de confiar en el orden temporal.
+
+## Integración documental y asistente
+
+22 aprobadas, cero fallidas u omitidas. Nuevas pruebas de citas, datos desconocidos, confirmación, revisión obsoleta, exportación de ficha y aislamiento del historial. Chrome verificó revisión PDF, confirmación, Excel y chat a 390/1280 px en ES/EN y con teclado, usando proveedor controlado. El producto ejecutó por separado los diez PDF completos con UiPath real, dos consultas HTTP con historial y un documento ajeno adversario. La normalización cerrada de claves ES/EN se comprobó contra la última respuesta real inglesa guardada. Ver producto docs/pdf-asistente.md y docs/evidencia.
