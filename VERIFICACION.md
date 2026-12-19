@@ -1,4 +1,20 @@
-# Verificación local · 10 de diciembre de 2026
+# Verification record
+
+## Current documentation and coverage check
+
+The QA README is now in English and links to the product's project presentation, setup guide and real Cloud evidence. It documents the expected nested checkout, independent contract mode, controlled-provider integration, browser checks, trace adaptation and the scope of CI.
+
+| Execution | Result | Coverage |
+|---|---|---|
+| npm test with the product and dependencies present | 23 passed, 0 failed, 0 skipped | Full local integrated suite. |
+| A fresh isolated copy of the tracked QA files, node --test --test-reporter=spec | 6 passed, 0 failed, 17 skipped | Product-dependent tests are intentionally skipped. |
+| GitHub Actions command: node --test test/contrato.test.cjs | Independent contract only | Does not check all 23 integrated cases or run UiPath. |
+
+The current integrated check used the published product main containing the English README and participation record. No test logic or workflow was changed for this documentation update, and no Cloud executions were started. The previous records below are retained as development history; earlier totals and pending items do not supersede this current coverage statement.
+
+## Historical verification notes (Spanish)
+
+### Verificación local · 10 de diciembre de 2026
 
 Antes de preparar la historia inicial de Git se ejecutó `npm test` con el producto presente: **16 aprobadas, 0 fallos, 0 omitidas**. Incluye reglas, integridad por ID, transiciones, scripts compilados de Maestro, diez CV, extracción real de sus PDF y rutas HTTP/Excel.
 
